@@ -351,6 +351,50 @@ TEST(projectMPlaylistPlaylist, RemoveItemWithHistory)
 }
 
 
+TEST(projectMPlaylistPlaylist, RemoveItemAdjustsCurrentPositionWhenBeforeCurrent)
+{
+    Playlist playlist;
+    EXPECT_TRUE(playlist.AddItem("/some/file", Playlist::InsertAtEnd, false));
+    EXPECT_TRUE(playlist.AddItem("/some/other/file", Playlist::InsertAtEnd, false));
+    EXPECT_TRUE(playlist.AddItem("/yet/another/file", Playlist::InsertAtEnd, false));
+
+    ASSERT_EQ(playlist.Size(), 3);
+
+    // Set current position to index 2
+    playlist.SetPresetIndex(2);
+    EXPECT_EQ(playlist.PresetIndex(), 2);
+
+    // Remove item before current position
+    EXPECT_TRUE(playlist.RemoveItem(0));
+
+    ASSERT_EQ(playlist.Size(), 2);
+    // Current position should decrement from 2 to 1
+    EXPECT_EQ(playlist.PresetIndex(), 1);
+}
+
+
+TEST(projectMPlaylistPlaylist, RemoveItemAtCurrentPositionLastItemWrapsToZero)
+{
+    Playlist playlist;
+    EXPECT_TRUE(playlist.AddItem("/some/file", Playlist::InsertAtEnd, false));
+    EXPECT_TRUE(playlist.AddItem("/some/other/file", Playlist::InsertAtEnd, false));
+    EXPECT_TRUE(playlist.AddItem("/yet/another/file", Playlist::InsertAtEnd, false));
+
+    ASSERT_EQ(playlist.Size(), 3);
+
+    // Set current position to the last item (index 2)
+    playlist.SetPresetIndex(2);
+    EXPECT_EQ(playlist.PresetIndex(), 2);
+
+    // Remove the last item (at current position)
+    EXPECT_TRUE(playlist.RemoveItem(2));
+
+    ASSERT_EQ(playlist.Size(), 2);
+    // Current position was at index 2, which is now out of bounds, should wrap to 0
+    EXPECT_EQ(playlist.PresetIndex(), 0);
+}
+
+
 TEST(projectMPlaylistPlaylist, RemoveItemIndexOutOfBounds)
 {
     Playlist playlist;

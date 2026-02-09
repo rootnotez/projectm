@@ -67,6 +67,8 @@ void ProjectM::LoadPresetFile(const std::string& presetFilename, bool smoothTran
     catch (const std::exception& ex)
     {
         LOG_ERROR(ex.what());
+        m_presetChangeNotified = m_presetLocked;
+        m_timeKeeper->StartPreset();
         PresetSwitchFailedEvent(presetFilename, ex.what());
     }
 }
@@ -81,6 +83,8 @@ void ProjectM::LoadPresetData(std::istream& presetData, bool smoothTransition)
     catch (const std::exception& ex)
     {
         LOG_ERROR(ex.what());
+        m_presetChangeNotified = m_presetLocked;
+        m_timeKeeper->StartPreset();
         PresetSwitchFailedEvent("", ex.what());
     }
 }

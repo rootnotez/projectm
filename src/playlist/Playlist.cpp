@@ -177,6 +177,19 @@ auto Playlist::RemoveItem(uint32_t index) -> bool
 
     m_items.erase(m_items.cbegin() + index);
 
+    if (m_items.empty())
+    {
+        m_currentPosition = 0;
+    }
+    else if (index < m_currentPosition)
+    {
+        m_currentPosition--;
+    }
+    else if (index == m_currentPosition && m_currentPosition >= m_items.size())
+    {
+        m_currentPosition = 0;
+    }
+
     return true;
 }
 
